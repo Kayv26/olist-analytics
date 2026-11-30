@@ -80,7 +80,7 @@ POWER_BI_TABLES = {
     "dim_date": """
         SELECT d::DATE AS date, YEAR(d) AS year, MONTH(d) AS month,
                DATE_TRUNC('month', d)::DATE AS month_start,
-               STRFTIME(d, '%b %Y') AS month_label,
+               STRFTIME(d, '%b %y') AS month_label,
                YEAR(d) * 100 + MONTH(d) AS month_sort
         FROM range(DATE '2017-01-01', DATE '2018-09-01', INTERVAL 1 DAY) t(d)
     """,
