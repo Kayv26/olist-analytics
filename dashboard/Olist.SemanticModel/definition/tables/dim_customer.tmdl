@@ -1,0 +1,128 @@
+table 'dim_customer'
+	lineageTag: 241f8502-6d3b-588d-bdd4-bd9003cc698c
+
+	column 'customer_unique_id'
+		dataType: string
+		lineageTag: 173a58cf-e727-58a9-8881-b1744296aa74
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'recency_days'
+		dataType: int64
+		lineageTag: 77082256-e959-58f0-a36e-9ec5f6eee3f3
+		summarizeBy: none
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'frequency'
+		dataType: int64
+		lineageTag: ac5799fc-d004-571a-b014-e8a32fcf9750
+		summarizeBy: none
+		sourceColumn: frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'monetary'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f8beec06-ea4c-591d-b7d1-96bbc630726d
+		summarizeBy: sum
+		sourceColumn: monetary
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'r_score'
+		dataType: int64
+		lineageTag: 7e738d44-93d6-59b1-8e3a-a7267e5a2ec0
+		summarizeBy: none
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'f_score'
+		dataType: int64
+		lineageTag: 9d0f7b00-ec5a-5038-bb92-2dc80478fe2b
+		summarizeBy: none
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'm_score'
+		dataType: int64
+		lineageTag: cdde8a79-0220-5f12-af33-93c12508e883
+		summarizeBy: none
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'segment'
+		dataType: string
+		sortByColumn: 'segment_order'
+		lineageTag: f3784ec5-bc5b-5d77-b411-d870d45511d2
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'segment_order'
+		dataType: int64
+		isHidden
+		lineageTag: c1257522-04f8-5e4b-8689-23f78f71d22b
+		summarizeBy: none
+		sourceColumn: segment_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cohort_month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 92242063-75d0-5e67-b79b-b792c5cef22b
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'n_orders'
+		dataType: int64
+		lineageTag: 144d7312-e486-5c14-b10b-6a21181b5f02
+		summarizeBy: none
+		sourceColumn: n_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'eligible_180d'
+		dataType: boolean
+		lineageTag: b71ec866-c6e9-522e-9d79-6aec1cdab56f
+		summarizeBy: none
+		sourceColumn: eligible_180d
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'repeat_180d'
+		dataType: boolean
+		lineageTag: aae2597f-71ff-5b5a-8129-e93505dc8e7d
+		summarizeBy: none
+		sourceColumn: repeat_180d
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'returned_ever'
+		dataType: boolean
+		lineageTag: 3e62ca3c-97a0-5536-b761-3dd0d79fe9bd
+		summarizeBy: none
+		sourceColumn: returned_ever
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_customer' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "dim_customer.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

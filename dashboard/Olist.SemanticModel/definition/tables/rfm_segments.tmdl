@@ -1,0 +1,101 @@
+table 'rfm_segments'
+	lineageTag: 69c1e5f6-e0db-5613-aea3-f40aaa66b1db
+
+	column 'segment'
+		dataType: string
+		sortByColumn: 'segment_order'
+		lineageTag: d390747e-2a0d-5df7-8750-d7133ce644f2
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'customers'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6b4840f3-6c3e-5efa-9867-63566a008072
+		summarizeBy: none
+		sourceColumn: customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'share_of_customers'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8932d996-8c58-58aa-bd38-8e8479a4980c
+		summarizeBy: sum
+		sourceColumn: share_of_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'gmv'
+		dataType: double
+		formatString: #,0
+		lineageTag: 8beb5d79-7d80-58a4-a49d-d807fca6b16c
+		summarizeBy: sum
+		sourceColumn: gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'share_of_gmv'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 0565ed2c-352a-5913-a2e5-073020893fd7
+		summarizeBy: sum
+		sourceColumn: share_of_gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_recency_days'
+		dataType: double
+		formatString: 0
+		lineageTag: fdcd1e5d-53a7-53eb-a52d-f731b84f7979
+		summarizeBy: sum
+		sourceColumn: avg_recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_frequency'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 84c4a844-aa67-57ac-b483-0271f1736d8c
+		summarizeBy: sum
+		sourceColumn: avg_frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_monetary'
+		dataType: double
+		formatString: #,0
+		lineageTag: f968c471-9564-57c4-bdf5-af21180a9fdd
+		summarizeBy: sum
+		sourceColumn: avg_monetary
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'recommended_action'
+		dataType: string
+		lineageTag: 3aa84b4b-04e4-5b12-8d5d-2f35f12e1d98
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'segment_order'
+		dataType: int64
+		isHidden
+		lineageTag: 4afb1924-622d-5288-9d51-719657e6ccec
+		summarizeBy: none
+		sourceColumn: segment_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'rfm_segments' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "rfm_segments.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

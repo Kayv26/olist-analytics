@@ -1,0 +1,44 @@
+table 'dim_state'
+	lineageTag: b75a18a6-90e5-5de0-b571-a54debb81a80
+
+	column 'state'
+		dataType: string
+		lineageTag: c76bf5dd-6897-5607-b574-1f12c4cb3d42
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'state_name'
+		dataType: string
+		lineageTag: 9e110d67-ef9a-5722-ae1b-1b3bbe1d00cc
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'region'
+		dataType: string
+		lineageTag: e6cb3ec4-2460-5fdc-9a59-13fef90c7335
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'state_label'
+		dataType: string
+		lineageTag: 22533d46-9088-5471-ae91-d0f528d10694
+		summarizeBy: none
+		sourceColumn: state_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_state' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "dim_state.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

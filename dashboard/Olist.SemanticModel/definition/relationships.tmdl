@@ -1,0 +1,20 @@
+relationship d15ee4a5-b09b-5548-904d-8f1c52c2fcf0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'fact_orders'.'purchase_date'
+	toColumn: 'dim_date'.'date'
+
+relationship 88d0afc7-7499-5620-99ed-d517a11fca81
+	fromColumn: 'fact_orders'.'customer_unique_id'
+	toColumn: 'dim_customer'.'customer_unique_id'
+
+relationship e1eaa0fa-a570-5552-92b2-b0c66e594abb
+	fromColumn: 'fact_orders'.'customer_state'
+	toColumn: 'dim_state'.'state'
+
+relationship 42e84c97-90de-50df-9f74-1a0fb2ef5b8a
+	fromColumn: 'fact_order_items'.'order_id'
+	toColumn: 'fact_orders'.'order_id'
+
+relationship 492072bf-e58b-5506-b29c-462bf4e6eeb6
+	fromColumn: 'fact_order_items'.'product_id'
+	toColumn: 'dim_product'.'product_id'

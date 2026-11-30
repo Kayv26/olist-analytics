@@ -67,4 +67,4 @@ FROM fct_orders
 WHERE in_window AND is_delivered
 GROUP BY customer_state
 HAVING COUNT(*) >= 100           -- avoid noisy small states
-ORDER BY avg_delivery_days DESC;
+ORDER BY avg_delivery_days DESC, customer_state;

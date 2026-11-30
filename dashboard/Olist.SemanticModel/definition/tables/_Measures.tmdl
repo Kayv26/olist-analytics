@@ -1,0 +1,210 @@
+table _Measures
+	lineageTag: da31e753-43bf-5926-bc5b-0995d80595d1
+
+	measure 'GMV' = CALCULATE ( SUM ( fact_orders[gmv] ), fact_orders[is_valid_purchase] = TRUE () )
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: 10baa1ef-4b00-59f2-a70b-ecf22200a35f
+
+	measure 'Orders' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_valid_purchase] = TRUE () )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: ab974030-d034-5df9-9abf-c9dfadfae9d1
+
+	measure 'Customers' = CALCULATE ( DISTINCTCOUNT ( fact_orders[customer_unique_id] ), fact_orders[is_valid_purchase] = TRUE () )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: b8eaf1bd-6053-5de5-b967-3698ab416123
+
+	measure 'AOV' = DIVIDE ( [GMV], [Orders] )
+		formatString: R$ #,0.00
+		displayFolder: Sales
+		lineageTag: cfeb16a0-9ca1-55ae-9542-9d0e74dd5c47
+
+	measure 'Product Revenue' = CALCULATE ( SUM ( fact_order_items[price] ), fact_orders[is_valid_purchase] = TRUE () )
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: f80a91e2-4da4-54cc-a4e1-44d9f0194f22
+
+	measure 'Category Revenue Top 10' = VAR r = RANKX ( ALLSELECTED ( dim_product[category] ), [Product Revenue], , DESC ) RETURN IF ( NOT ISBLANK ( [Product Revenue] ) && r <= 10, [Product Revenue] )
+		formatString: R$ #,0
+		displayFolder: Sales
+		lineageTag: 16e3566a-bb48-58a8-a60f-5632a266dbb7
+
+	measure 'Delivered Orders' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = TRUE () )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 79526023-b34b-53e7-a0c7-81497d69223a
+
+	measure 'Late Orders' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = TRUE (), fact_orders[is_on_time] = FALSE () )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: d9d25353-a472-5861-a3b4-c1f7ce5ee7e8
+
+	measure 'On-time Rate' = DIVIDE ( [Delivered Orders] - [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 2a9a7abc-1399-5f99-b166-8361ef79a736
+
+	measure 'Late Rate' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 1e3da6b7-61f1-503d-8974-edbe58a83a87
+
+	measure 'Late Rate (min 100 orders)' = IF ( [Delivered Orders] >= 100, [Late Rate] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: cff6c5de-c93d-5769-b594-873da94b32b3
+
+	measure 'Avg Delivery Days' = CALCULATE ( AVERAGE ( fact_orders[delivery_days] ), fact_orders[is_delivered] = TRUE () )
+		formatString: 0.0
+		displayFolder: Delivery
+		lineageTag: a531a77e-ba35-5535-9531-66447af9311c
+
+	measure 'Avg Review' = CALCULATE ( AVERAGE ( fact_orders[review_score] ), fact_orders[is_delivered] = TRUE () )
+		formatString: 0.00
+		displayFolder: Delivery
+		lineageTag: 3e351277-14b9-5150-87c7-68192b8cb4f5
+
+	measure 'Negative Reviews' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = TRUE (), fact_orders[review_score] IN { 1, 2 } )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 469bb6d0-cc0f-5bfa-9705-6b86a393bb6c
+
+	measure 'Reviewed Orders' = CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = TRUE (), fact_orders[review_score] IN { 1, 2, 3, 4, 5 } )
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: df1d3bd7-d4fb-5b70-9984-59160f3d36cc
+
+	measure 'Negative Review Rate' = DIVIDE ( [Negative Reviews], [Reviewed Orders] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 394a9fbd-8223-5c84-9ab9-3185973ccc5c
+
+	measure 'Late Share of Negative Reviews' = DIVIDE ( CALCULATE ( [Negative Reviews], fact_orders[is_on_time] = FALSE () ), [Negative Reviews] )
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 2b74525e-d6c2-5d4f-823f-eda61a043ad3
+
+	measure 'Return Rate 180d' = DIVIDE ( CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[eligible_180d] = TRUE (), dim_customer[repeat_180d] = TRUE () ), CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[eligible_180d] = TRUE () ) )
+		formatString: 0.00%
+		displayFolder: Retention
+		lineageTag: 393f2e75-2d7a-5226-9fce-89d3e99681a4
+
+	measure 'Repeat Customer Share' = DIVIDE ( CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[n_orders] >= 2 ), COUNTROWS ( dim_customer ) )
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: acc142df-88af-5954-be86-9a75df54943d
+
+	measure 'GMV from Repeaters' = DIVIDE ( CALCULATE ( SUM ( dim_customer[monetary] ), dim_customer[n_orders] >= 2 ), SUM ( dim_customer[monetary] ) )
+		formatString: 0.0%
+		displayFolder: Retention
+		lineageTag: f60f8cde-28c0-5624-8fd1-c9ceeabca330
+
+	measure 'Retention %' = VAR m = SELECTEDVALUE ( cohort_retention[month_number] ) RETURN IF ( m >= 1 && m <= 12, DIVIDE ( SUM ( cohort_retention[active_customers] ), SUM ( cohort_retention[cohort_customers] ) ) )
+		formatString: 0.00%
+		displayFolder: Retention
+		lineageTag: 54c32e1f-9662-5aca-851f-2fab579818ee
+
+	measure 'Month-1 Retention' = CALCULATE ( DIVIDE ( SUM ( cohort_retention[active_customers] ), SUM ( cohort_retention[cohort_customers] ) ), cohort_retention[month_number] = 1 )
+		formatString: 0.00%
+		displayFolder: Retention
+		lineageTag: 8c770f62-f2dc-5901-8b43-7c4ab65f26dc
+
+	measure 'Repeat Customers' = SUM ( time_to_second_order[repeat_customers] )
+		formatString: #,0
+		displayFolder: Retention
+		lineageTag: 2c533784-b250-55d0-aa49-b193b4f8eefe
+
+	measure 'Segment Customers' = SUM ( rfm_segments[customers] )
+		formatString: #,0
+		displayFolder: Segments
+		lineageTag: d393615f-3711-5877-b2de-a10e28a65ff1
+
+	measure 'Share of Customers' = SUM ( rfm_segments[share_of_customers] )
+		formatString: 0.0%
+		displayFolder: Segments
+		lineageTag: abd1100f-fb3e-5f97-ba9f-4214145409de
+
+	measure 'Share of GMV' = SUM ( rfm_segments[share_of_gmv] )
+		formatString: 0.0%
+		displayFolder: Segments
+		lineageTag: 3ca2097f-7294-5a77-a57b-128fbbbe5244
+
+	measure 'Avg Spend per Customer' = DIVIDE ( SUM ( rfm_segments[gmv] ), SUM ( rfm_segments[customers] ) )
+		formatString: R$ #,0
+		displayFolder: Segments
+		lineageTag: d9baee94-475f-58b3-a961-55776356a554
+
+	measure 'Avg Days Since Last Order' = DIVIDE ( SUMX ( rfm_segments, rfm_segments[avg_recency_days] * rfm_segments[customers] ), SUM ( rfm_segments[customers] ) )
+		formatString: 0
+		displayFolder: Segments
+		lineageTag: 6c129e50-86bd-52ae-b0e0-8b71eee20cab
+
+	measure 'One-time High-value GMV Share' = CALCULATE ( [Share of GMV], rfm_segments[segment] IN { "New high-value", "Lost big spenders" } )
+		formatString: 0.0%
+		displayFolder: Segments
+		lineageTag: 4cffdd9b-2b4c-57ff-8f3d-9df5d6ad0597
+
+	measure 'Champions Share' = CALCULATE ( [Share of Customers], rfm_segments[segment] = "Champions" )
+		formatString: 0.0%
+		displayFolder: Segments
+		lineageTag: 6617fb60-c8cf-5d5c-892a-9d04a84a1cff
+
+	measure 'Gauge Min' = 0
+		formatString: 0%
+		displayFolder: Delivery
+		lineageTag: 74c87f75-92e6-59c3-ad9e-a035c70e5fc6
+
+	measure 'Gauge Max' = 1
+		formatString: 0%
+		displayFolder: Delivery
+		lineageTag: f92267cf-8288-553e-b2ed-e4dc50585e8c
+
+	measure 'On-time Target' = 0.95
+		formatString: 0%
+		displayFolder: Delivery
+		lineageTag: b80dc0a5-f618-55ca-9031-54c3295cd2bf
+
+	measure 'Retention Cell Color' = VAR v = [Retention %] RETURN SWITCH ( TRUE (), ISBLANK ( v ), BLANK (), v >= 0.006, "#2EC4B6", v >= 0.0045, "#27A79D", v >= 0.0035, "#218A84", v >= 0.0025, "#1D6E6C", v >= 0.0015, "#1B5556", v > 0, "#22383A", "#2B2B32" )
+		displayFolder: Formatting
+		lineageTag: b1a6ff55-b1ac-597f-8fd6-e850313420c6
+
+	measure 'Retention Font Color' = IF ( [Retention %] >= 0.0035, "#FFFFFF", "#C9C9D1" )
+		displayFolder: Formatting
+		lineageTag: 90df013b-c6fe-5c0b-96a6-114bea6d9f73
+
+	measure 'Delivery Bucket Color' = IF ( SELECTEDVALUE ( fact_orders[delivery_bucket_order] ) >= 3, "#FF5C6C", "#2EC4B6" )
+		displayFolder: Formatting
+		lineageTag: 8dd823d6-b284-5580-b5b6-087d34b365f9
+
+	measure 'State Late Color' = VAR v = [Late Rate (min 100 orders)] RETURN SWITCH ( TRUE (), v >= 0.12, "#FF5C6C", v >= 0.08, "#FFB547", "#2EC4B6" )
+		displayFolder: Formatting
+		lineageTag: 1b23e68a-e7dd-589a-ad28-24c8f8e43e17
+
+	measure 'Category Bar Color' = VAR r = RANKX ( ALLSELECTED ( dim_product[category] ), [Product Revenue], , DESC ) RETURN SWITCH ( TRUE (), r <= 3, "#2EC4B6", r <= 6, "#4D8FF7", "#9B7BF0" )
+		displayFolder: Formatting
+		lineageTag: 9d7b674f-c659-53a5-95dd-923cd02d0c42
+
+	measure 'Second Order Color' = IF ( SELECTEDVALUE ( time_to_second_order[bucket_order] ) = 1, "#FF7A45", "#2EC4B6" )
+		displayFolder: Formatting
+		lineageTag: 029b2931-14d5-51b2-b0d6-d280f240bc28
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 5f80d233-04a8-5257-a389-a59d4b159310
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Dummy = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

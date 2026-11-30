@@ -1,0 +1,29 @@
+table 'dim_product'
+	lineageTag: 4bdc7311-7ca6-525e-b2c1-002c2e97d67a
+
+	column 'product_id'
+		dataType: string
+		isHidden
+		lineageTag: 508fb7e5-c4d4-5253-a430-0a5af6b32039
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'category'
+		dataType: string
+		lineageTag: bcde577a-22e7-52d2-ac9e-b09a820611e3
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_product' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "dim_product.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

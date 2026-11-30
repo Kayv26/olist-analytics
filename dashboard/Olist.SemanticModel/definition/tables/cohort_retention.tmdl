@@ -1,0 +1,82 @@
+table 'cohort_retention'
+	lineageTag: 728f4369-dc5f-56d1-b89a-f9891b89fce2
+
+	column 'cohort_month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		isHidden
+		lineageTag: e98d8875-e70c-5f6d-8539-abced39b9be9
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cohort_label'
+		dataType: string
+		sortByColumn: 'cohort_sort'
+		lineageTag: 405f98ff-4472-5071-9b52-66a053a62407
+		summarizeBy: none
+		sourceColumn: cohort_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cohort_sort'
+		dataType: int64
+		isHidden
+		lineageTag: aa4ab09c-7115-54c2-8e62-041715decff3
+		summarizeBy: none
+		sourceColumn: cohort_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cohort_customers'
+		dataType: int64
+		lineageTag: b623a586-2a4c-5abb-b216-1b41067cb0e7
+		summarizeBy: none
+		sourceColumn: cohort_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month_number'
+		dataType: int64
+		lineageTag: 7a110a05-29f5-51bb-95f7-4aea05284fcd
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month_label'
+		dataType: string
+		sortByColumn: 'month_number'
+		lineageTag: 0548f78e-320b-5808-9130-9db9d2126c19
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'active_customers'
+		dataType: int64
+		lineageTag: 5e0f5bfa-8348-579f-a968-0949e84ac85a
+		summarizeBy: none
+		sourceColumn: active_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'retention_rate'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: ff8f6c21-0b57-5178-8322-de874840b610
+		summarizeBy: none
+		sourceColumn: retention_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'cohort_retention' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "cohort_retention.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

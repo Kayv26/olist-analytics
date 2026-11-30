@@ -1,0 +1,48 @@
+table 'fact_order_items'
+	lineageTag: 3a40542c-22da-5be8-9a18-01fe746cc367
+
+	column 'order_id'
+		dataType: string
+		isHidden
+		lineageTag: 167a4a3a-0380-5f71-b69d-af5823b3ee05
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'product_id'
+		dataType: string
+		isHidden
+		lineageTag: 2fc07d35-a80e-5baa-a9ba-2bf81a1e49c5
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'price'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 77e5cd51-635d-5aeb-8f87-f837ae64f9af
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'freight_value'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c37f398d-125d-5834-8a6a-fb6e9244db5d
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'fact_order_items' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "fact_order_items.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

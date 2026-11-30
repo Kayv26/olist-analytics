@@ -1,0 +1,67 @@
+table 'dim_date'
+	dataCategory: Time
+	lineageTag: e498b37b-d30b-5a6d-b16a-5943aa941185
+
+	column 'date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isKey
+		lineageTag: dfcc8968-a94b-584f-87a2-eef3e47a2009
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'year'
+		dataType: int64
+		lineageTag: 3657b801-2825-5218-9358-c94aada1f6d7
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month'
+		dataType: int64
+		isHidden
+		lineageTag: f3994787-4d4b-5fe9-8e72-d8e187a474b0
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month_start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0b7b0bea-09b5-5ab7-8ed5-76612d932ca5
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month_label'
+		dataType: string
+		sortByColumn: 'month_sort'
+		lineageTag: 563b5904-74be-5a98-bcda-a41474ef31af
+		summarizeBy: none
+		sourceColumn: month_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month_sort'
+		dataType: int64
+		isHidden
+		lineageTag: 7faed475-a91e-5bdb-9fe2-fd803d97f427
+		summarizeBy: none
+		sourceColumn: month_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "dim_date.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

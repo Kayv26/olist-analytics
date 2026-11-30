@@ -1,0 +1,149 @@
+table 'fact_orders'
+	lineageTag: 54d6317a-39a7-54d2-b7a3-5f911371aa69
+
+	column 'order_id'
+		dataType: string
+		lineageTag: d42dfff3-0b0d-5c80-8a57-cfd1de19393c
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'customer_unique_id'
+		dataType: string
+		isHidden
+		lineageTag: 52a549f3-007f-546f-bcba-9531a5d05769
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'customer_state'
+		dataType: string
+		isHidden
+		lineageTag: 1fbcccb9-2207-5f2b-931e-bd7a491170ee
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'order_status'
+		dataType: string
+		lineageTag: ffb1b395-16cc-5ea0-b39f-110f17d766dc
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'purchase_date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 1bccac9d-afa6-5a79-a9e8-be616e80f828
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'gmv'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5e7c1cae-db32-5e4f-8143-c226be038a03
+		summarizeBy: sum
+		sourceColumn: gmv
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'product_revenue'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1b5083d9-3bb9-5977-84a4-f9541c0cae2d
+		summarizeBy: sum
+		sourceColumn: product_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'freight'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cb061fa1-aaec-57dd-a602-4efa45a3b603
+		summarizeBy: sum
+		sourceColumn: freight
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'review_score'
+		dataType: int64
+		lineageTag: 36f63e5d-e06e-5b15-bc15-615f79e9927f
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'is_valid_purchase'
+		dataType: boolean
+		lineageTag: 6fee6fdf-1932-5d73-8069-552ca5b42575
+		summarizeBy: none
+		sourceColumn: is_valid_purchase
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'is_delivered'
+		dataType: boolean
+		lineageTag: 1383604c-2abb-508d-9d40-453b18249f83
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'is_on_time'
+		dataType: boolean
+		lineageTag: 45e7a16f-3937-5612-a7fa-2adb241136a2
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'delivery_days'
+		dataType: int64
+		lineageTag: 663501ca-bf7d-518e-a92a-17386b14f89a
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'days_vs_estimate'
+		dataType: int64
+		lineageTag: b0afd0f1-3841-5531-9308-4f797004b83f
+		summarizeBy: none
+		sourceColumn: days_vs_estimate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'delivery_bucket'
+		dataType: string
+		sortByColumn: 'delivery_bucket_order'
+		lineageTag: 7fbf4003-a8ae-5812-9887-bb281761f8a8
+		summarizeBy: none
+		sourceColumn: delivery_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'delivery_bucket_order'
+		dataType: int64
+		isHidden
+		lineageTag: 3a78618e-27d9-5e7c-b59a-650999968c3e
+		summarizeBy: none
+		sourceColumn: delivery_bucket_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'fact_orders' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "fact_orders.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

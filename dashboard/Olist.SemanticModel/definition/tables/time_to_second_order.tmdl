@@ -1,0 +1,48 @@
+table 'time_to_second_order'
+	lineageTag: 2cbd24fe-a372-5916-95f4-85712aaee0ea
+
+	column 'bucket'
+		dataType: string
+		sortByColumn: 'bucket_order'
+		lineageTag: 8033a678-842f-557c-b44b-b2c4c003b149
+		summarizeBy: none
+		sourceColumn: bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'bucket_order'
+		dataType: int64
+		isHidden
+		lineageTag: f9ba41e3-02f6-5910-a1fd-da09cface9c3
+		summarizeBy: none
+		sourceColumn: bucket_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'repeat_customers'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 18296fbd-d876-5ce5-a10b-25a1b96d3241
+		summarizeBy: none
+		sourceColumn: repeat_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'share'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 327d7724-b48e-5758-ab69-8aa82ac78fe7
+		summarizeBy: sum
+		sourceColumn: share
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'time_to_second_order' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Binary.Buffer(Web.Contents(DataUrl, [RelativePath = "time_to_second_order.parquet"])))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,4 @@
+expression DataUrl = "https://raw.githubusercontent.com/Kayv26/olist-analytics/main/dashboard/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: fd201c5d-0e57-5657-8002-808941bde12f
+
+	annotation PBI_ResultType = Text
