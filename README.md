@@ -2,6 +2,8 @@
 
 **SQL (DuckDB) · Python · Power BI** | ~100K orders, 9 relational tables, Jan 2017 – Aug 2018
 
+### ▶ [Open the live interactive dashboard](https://app.powerbi.com/view?r=eyJrIjoiNmY5YjExNzEtMTQ2Zi00ZjQ2LTgyZGYtOGRmNDMzNWE1OTg4IiwidCI6IjM4ZjYyOTI2LTc1NTktNGFlZi04NGFlLWNiNWUxNzI0MDZmYiJ9) (no login needed)
+
 > **TL;DR:** Olist is an acquisition business. **97% of customers never place a second order**, and only **2.0% return within 180 days**. The biggest controllable problem isn't retention, it's **late deliveries**. Only **6.8%** of deliveries are late, but they produce **33% of all 1–2★ reviews**, and they cluster in the Northeast and in the months after the Nov 2017 peak.
 
 ![Monthly GMV](reports/figures/01_monthly_gmv.png)
@@ -160,6 +162,8 @@ python -m pytest -q          # 19 data & metric validation tests
 ```
 
 ## 8. Power BI dashboard
+**[▶ Live dashboard](https://app.powerbi.com/view?r=eyJrIjoiNmY5YjExNzEtMTQ2Zi00ZjQ2LTgyZGYtOGRmNDMzNWE1OTg4IiwidCI6IjM4ZjYyOTI2LTc1NTktNGFlZi04NGFlLWNiNWUxNzI0MDZmYiJ9)**: published with Power BI "Publish to web". Click the sidebar to switch pages; the filters work.
+
 A 4-page interactive report, **built entirely as code**: [`dashboard/build_pbip.py`](dashboard/build_pbip.py) generates the Power BI Project (TMDL semantic model + PBIR report). That gives 10 tables, 5 relationships, 39 DAX measures, a custom theme and 134 visuals, all version-controlled and reproducible. Data loads straight from this repo's Parquet files, so it opens and refreshes on any machine. How to open it: [`dashboard/POWERBI_GUIDE.md`](dashboard/POWERBI_GUIDE.md).
 
 ![Executive overview](reports/figures/dashboard_1_overview.jpg)
