@@ -1,0 +1,14 @@
+dimension,bucket,customers,returned,return_rate_180d,ci95_low,ci95_high
+delivery_vs_estimate,1. 7+ days early,45920,941,0.02049,0.01924,0.02183
+delivery_vs_estimate,2. 0-6 days early,6316,118,0.01868,0.01562,0.02233
+delivery_vs_estimate,3. 1-7 days late,2064,33,0.01599,0.01141,0.02237
+delivery_vs_estimate,4. 8+ days late,1860,29,0.01559,0.01088,0.0223
+first_payment_type,boleto,11727,239,0.02038,0.01798,0.0231
+first_payment_type,credit_card,42021,823,0.01959,0.0183,0.02095
+first_payment_type,debit_card,583,11,0.01887,0.01057,0.03347
+first_payment_type,voucher,1829,48,0.02624,0.01985,0.03462
+first_review_score,1,5644,97,0.01719,0.01411,0.02092
+first_review_score,2,1788,27,0.0151,0.0104,0.02188
+first_review_score,3,4885,96,0.01965,0.01612,0.02394
+first_review_score,4,11188,206,0.01841,0.01608,0.02107
+first_review_score,5,32238,690,0.0214,0.01988,0.02304

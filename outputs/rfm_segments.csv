@@ -1,0 +1,10 @@
+segment,customers,share_of_customers,gmv,share_of_gmv,avg_recency_days,avg_frequency,avg_monetary,recommended_action
+New high-value,14694,0.1552,4452262.36,0.2839,95.0,1.0,303.0,Fast 2nd-order nudge within 30 days
+Lost big spenders,13846,0.1462,4279061.7,0.2728,396.0,1.0,309.05,"One reactivation attempt, then suppress"
+Big spenders cooling,7057,0.0745,1976533.16,0.126,224.0,1.0,280.08,Targeted voucher on previous category
+Lost low-value,22748,0.2402,1654885.49,0.1055,397.0,1.0,72.75,Suppress from paid retargeting
+New low-value,22153,0.2339,1618597.05,0.1032,93.0,1.0,73.06,Free-shipping threshold to lift basket
+One-timers cooling,11331,0.1196,816138.96,0.052,224.0,1.0,72.03,Low-cost email/CRM reminder
+Champions,1238,0.0131,397912.4,0.0254,92.0,2.16,321.42,"Reward: early access, loyalty perks; ask for reviews"
+Repeaters at risk,1019,0.0108,299247.43,0.0191,386.0,2.08,293.67,Win-back with personalised offer
+Loyal,617,0.0065,189068.19,0.0121,221.0,2.09,306.43,Cross-sell adjacent categories

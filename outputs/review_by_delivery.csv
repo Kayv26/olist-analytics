@@ -1,0 +1,6 @@
+delivery_bucket,orders,share_of_orders,avg_review_score,pct_negative_1_2,pct_5_star
+1. 7+ days early,75487,0.7899,4.314,0.0898,0.6338
+2. 0-6 days early,13695,0.1433,4.166,0.1075,0.5622
+3. 1-3 days late,1851,0.0194,3.291,0.3214,0.3317
+4. 4-7 days late,1748,0.0183,2.103,0.6768,0.1407
+5. 8+ days late,2779,0.0291,1.697,0.7927,0.0702

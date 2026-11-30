@@ -1,0 +1,6 @@
+stage_no,stage,orders,pct_of_placed,pct_of_previous
+1,Placed,99092,1.0,
+2,Approved,98957,0.9986,0.9986
+3,Shipped,97376,0.9827,0.984
+4,Delivered,96203,0.9708,0.988
+5,Delivered on time,89672,0.9049,0.9321

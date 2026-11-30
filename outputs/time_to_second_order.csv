@@ -1,0 +1,6 @@
+bucket,repeat_customers,share
+1. Same day,867,0.3017
+2. 1-30 days,597,0.2077
+3. 31-90 days,503,0.175
+4. 91-180 days,423,0.1472
+5. 180+ days,484,0.1684

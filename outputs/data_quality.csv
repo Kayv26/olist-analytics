@@ -1,0 +1,13 @@
+check_no,check_name,rows_affected,handling
+1,orders.order_id is unique,0,Primary key confirmed; no action
+2,customer_id maps 1:1 to orders (not to people),3345,Use customer_unique_id for every customer-level metric
+3,Orders with no items,775,Excluded from valid purchases (almost all canceled/unavailable)
+4,Orders with no payment record,1,"GMV taken from order_items, so unaffected"
+5,Orders where payments differ from items+freight by > R$1,249,Mostly installment interest; GMV uses items+freight
+6,Orders with more than one review,547,Keep latest review per order (stg_reviews)
+7,Orders with no review,768,Excluded from review-score averages only
+8,Delivered status but no delivery date,8,Excluded from delivery-time metrics
+9,Delivered before purchase (impossible timestamp),0,None found / would be excluded
+10,Products with no category,610,"Labelled ""unknown"""
+11,Categories missing an English translation,2,Translated manually in stg_category
+12,Orders outside analysis window (2017-01 to 2018-08),349,Excluded: months with < 400 orders distort trends
