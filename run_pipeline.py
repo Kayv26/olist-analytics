@@ -22,38 +22,82 @@ SQL_DIR = ROOT / "sql"
 OUT_DIR = ROOT / "outputs"
 PBI_DIR = ROOT / "dashboard" / "data"
 
-# Power BI star schema: table name -> query
+# Power BI star schema: table name -> query (written as Parquet to dashboard/data/)
+STATES = [  # code, name, region
+    ("AC", "Acre", "North"), ("AL", "Alagoas", "Northeast"), ("AP", "Amapá", "North"),
+    ("AM", "Amazonas", "North"), ("BA", "Bahia", "Northeast"), ("CE", "Ceará", "Northeast"),
+    ("DF", "Distrito Federal", "Center-West"), ("ES", "Espírito Santo", "Southeast"),
+    ("GO", "Goiás", "Center-West"), ("MA", "Maranhão", "Northeast"), ("MT", "Mato Grosso", "Center-West"),
+    ("MS", "Mato Grosso do Sul", "Center-West"), ("MG", "Minas Gerais", "Southeast"), ("PA", "Pará", "North"),
+    ("PB", "Paraíba", "Northeast"), ("PR", "Paraná", "South"), ("PE", "Pernambuco", "Northeast"),
+    ("PI", "Piauí", "Northeast"), ("RJ", "Rio de Janeiro", "Southeast"),
+    ("RN", "Rio Grande do Norte", "Northeast"), ("RS", "Rio Grande do Sul", "South"),
+    ("RO", "Rondônia", "North"), ("RR", "Roraima", "North"), ("SC", "Santa Catarina", "South"),
+    ("SP", "São Paulo", "Southeast"), ("SE", "Sergipe", "Northeast"), ("TO", "Tocantins", "North"),
+]
+_STATE_VALUES = ", ".join(f"('{c}', '{n}', '{r}')" for c, n, r in STATES)
+
+SEGMENT_ORDER = """CASE segment WHEN 'Champions' THEN 1 WHEN 'Loyal' THEN 2 WHEN 'Repeaters at risk' THEN 3
+    WHEN 'New high-value' THEN 4 WHEN 'Big spenders cooling' THEN 5 WHEN 'Lost big spenders' THEN 6
+    WHEN 'New low-value' THEN 7 WHEN 'One-timers cooling' THEN 8 ELSE 9 END"""
+
 POWER_BI_TABLES = {
     "fact_orders": """
         SELECT order_id, customer_unique_id, customer_state, order_status,
-               purchase_date, purchase_month, n_items, product_revenue, freight, gmv,
-               main_payment_type, review_score, is_valid_purchase, is_delivered,
-               delivery_days, days_vs_estimate, is_on_time
+               purchase_date, ROUND(gmv, 2) AS gmv, ROUND(product_revenue, 2) AS product_revenue,
+               ROUND(freight, 2) AS freight, review_score,
+               is_valid_purchase, is_delivered, is_on_time, delivery_days, days_vs_estimate,
+               CASE WHEN days_vs_estimate IS NULL THEN NULL
+                    WHEN days_vs_estimate <= -7 THEN '7+ days early'
+                    WHEN days_vs_estimate <=  0 THEN '0-6 days early'
+                    WHEN days_vs_estimate <=  3 THEN '1-3 days late'
+                    WHEN days_vs_estimate <=  7 THEN '4-7 days late'
+                    ELSE '8+ days late' END                       AS delivery_bucket,
+               CASE WHEN days_vs_estimate IS NULL THEN NULL
+                    WHEN days_vs_estimate <= -7 THEN 1 WHEN days_vs_estimate <= 0 THEN 2
+                    WHEN days_vs_estimate <= 3 THEN 3 WHEN days_vs_estimate <= 7 THEN 4
+                    ELSE 5 END                                    AS delivery_bucket_order
         FROM fct_orders WHERE in_window
     """,
     "fact_order_items": """
-        SELECT oi.order_id, oi.order_item_id, oi.product_id, oi.seller_id,
-               oi.price, oi.freight_value
+        SELECT oi.order_id, oi.product_id, oi.price, oi.freight_value
         FROM order_items oi JOIN fct_orders o USING (order_id)
         WHERE o.in_window
     """,
-    "dim_customer": """
-        SELECT r.customer_unique_id, r.customer_state, r.recency_days, r.frequency,
-               r.monetary, r.r_score, r.f_score, r.m_score, r.rfm_code, r.segment,
-               f.cohort_month, f.n_orders, f.eligible_180d, f.repeat_180d
+    "dim_customer": f"""
+        SELECT r.customer_unique_id, r.recency_days, r.frequency, r.monetary,
+               r.r_score, r.f_score, r.m_score, r.segment, {SEGMENT_ORDER.replace('segment', 'r.segment', 1)} AS segment_order,
+               f.cohort_month, f.n_orders, f.eligible_180d, f.repeat_180d,
+               f.return_purchased_at IS NOT NULL AS returned_ever
         FROM rpt_rfm_customers r
         JOIN int_customer_first_order f USING (customer_unique_id)
     """,
-    "dim_product": "SELECT product_id, category, product_weight_g, product_photos_qty FROM stg_products",
-    "dim_seller": "SELECT seller_id, seller_city, seller_state FROM sellers",
+    "dim_product": "SELECT product_id, REPLACE(category, '_', ' ') AS category FROM stg_products",
+    "dim_state": f"""
+        SELECT code AS state, name AS state_name, region, code || ' · ' || name AS state_label
+        FROM (VALUES {_STATE_VALUES}) t(code, name, region)
+    """,
     "dim_date": """
         SELECT d::DATE AS date, YEAR(d) AS year, MONTH(d) AS month,
-               STRFTIME(d, '%Y-%m') AS year_month, STRFTIME(d, '%b') AS month_name,
-               DAYOFWEEK(d) AS day_of_week, STRFTIME(d, '%a') AS day_name
+               DATE_TRUNC('month', d)::DATE AS month_start,
+               STRFTIME(d, '%b %Y') AS month_label,
+               YEAR(d) * 100 + MONTH(d) AS month_sort
         FROM range(DATE '2017-01-01', DATE '2018-09-01', INTERVAL 1 DAY) t(d)
     """,
-    "cohort_retention": "SELECT * FROM rpt_cohort_retention",
-    "rfm_segments": "SELECT * FROM rpt_rfm_segments",
+    "cohort_retention": """
+        SELECT cohort_month,
+               STRFTIME(cohort_month, '%b %Y') || '  ·  n=' || FORMAT('{:,}', cohort_customers) AS cohort_label,
+               YEAR(cohort_month) * 100 + MONTH(cohort_month) AS cohort_sort,
+               cohort_customers, month_number, 'M' || month_number AS month_label,
+               active_customers, retention_rate
+        FROM rpt_cohort_retention
+    """,
+    "rfm_segments": f"SELECT *, {SEGMENT_ORDER} AS segment_order FROM rpt_rfm_segments",
+    "time_to_second_order": """
+        SELECT SUBSTR(bucket, 4) AS bucket, CAST(SUBSTR(bucket, 1, 1) AS INT) AS bucket_order,
+               repeat_customers, share
+        FROM rpt_time_to_second_order
+    """,
 }
 
 
@@ -78,8 +122,11 @@ def export_reports(con: duckdb.DuckDBPyConnection) -> None:
 
 def export_power_bi(con: duckdb.DuckDBPyConnection) -> None:
     PBI_DIR.mkdir(parents=True, exist_ok=True)
+    for old in PBI_DIR.glob("*.csv"):
+        old.unlink()
     for name, query in POWER_BI_TABLES.items():
-        con.execute(f"COPY ({query}) TO '{(PBI_DIR / (name + '.csv')).as_posix()}' (HEADER)")
+        target = (PBI_DIR / (name + ".parquet")).as_posix()
+        con.execute(f"COPY ({query}) TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)")
     print(f"  exported {len(POWER_BI_TABLES)} Power BI tables -> dashboard/data/")
 
 
